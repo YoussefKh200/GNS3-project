@@ -1,0 +1,7 @@
+Exception: STATUS_ACCESS_VIOLATION at eip=0041857D
+eax=DA083FF8 ebx=20159B90 ecx=FFFFFFFF edx=0800C0BF esi=00000FF8 edi=FFFFFFFF
+ebp=FAAFCD28 esp=FAAFCD00 program=C:\Program Files\GNS3\dynamips\dynamips.EXE, pid 1296, thread unknown (0x2678)
+cs=0023 ds=002B es=002B fs=0053 gs=002B ss=002B
+Stack trace:
+Frame     Function  Args
+End of stack trace

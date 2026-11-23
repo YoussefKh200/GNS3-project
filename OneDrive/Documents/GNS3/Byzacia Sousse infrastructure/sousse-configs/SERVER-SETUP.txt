@@ -1,0 +1,26 @@
+srv-web (172.16.0.194/27)
+sudo apt update
+sudo apt install apache2 php libapache2-mod-php mysql-client
+sudo systemctl enable --now apache2
+sudo mysql -e "CREATE DATABASE byzacia; CREATE USER 'app'@'172.16.0.194' IDENTIFIED BY 'change-me'; GRANT ALL ON byzacia.* TO 'app'@'172.16.0.194';"
+Test: curl http://127.0.0.1/
+
+srv-db1 source (172.16.0.195/27)
+sudo apt install mysql-server
+bind-address = 0.0.0.0
+server-id = 195
+log_bin = mysql-bin
+binlog_format = ROW
+Create a replication user and grant REPLICATION SLAVE.
+Test: ss -ltn | grep 3306
+
+srv-db2 replica (172.16.0.196/27)
+sudo apt install mysql-server
+server-id = 196
+relay_log = mysql-relay
+read_only = ON
+Configure replication to 172.16.0.195.
+
+All servers
+gateway: 172.16.0.193
+DNS: 203.0.113.5
