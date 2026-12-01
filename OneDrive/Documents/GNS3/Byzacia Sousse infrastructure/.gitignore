@@ -1,1 +1,26 @@
-documentation/
+# GNS3 & Dynamips runtime binary/temp files (keep startup-config.cfg!)
+project-files/dynamips/*/*_rom
+project-files/dynamips/*/*_ssa
+project-files/dynamips/*/*_bootflash
+project-files/dynamips/*/*_nvram
+project-files/dynamips/*/*_slot0
+project-files/dynamips/*/*_disk*
+project-files/dynamips/*/*.ghost
+project-files/dynamips/*/*.log
+project-files/dynamips/*/*.stackdump
+project-files/dynamips/*/*_lock
+project-files/vpcs/
+
+# VMware disk images & swap files (if ever placed in workspace)
+*.vmdk
+*.vmem
+*.vmss
+*.vmsd
+*.nvram
+*.lck/
+*.iso
+
+# OS / Editor metadata
+desktop.ini
+Thumbs.db
+.DS_Store

@@ -1,4 +1,0 @@
-ip dhcp
-show ip
-ping 172.16.0.1
-ping 172.16.0.194

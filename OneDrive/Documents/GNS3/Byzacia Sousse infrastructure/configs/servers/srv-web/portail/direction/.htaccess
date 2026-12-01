@@ -1,0 +1,5 @@
+# Restriction d'acces locale par authentification Basic (.htaccess sans restart Apache)
+AuthType Basic
+AuthName "Espace Direction Byzacia Agro - Acces Restreint"
+AuthUserFile /etc/apache2/.htpasswd-direction
+Require valid-user

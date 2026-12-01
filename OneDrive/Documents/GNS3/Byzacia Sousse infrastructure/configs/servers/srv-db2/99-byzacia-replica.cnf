@@ -1,0 +1,25 @@
+# ============================================================================
+# BYZACIA AGRO — Sousse | srv-db2 (172.16.0.196) — MySQL 8 Replica Configuration
+# Emplacement cible : /etc/mysql/mysql.conf.d/99-byzacia-replica.cnf
+# ============================================================================
+
+[mysqld]
+bind-address            = 0.0.0.0
+port                    = 3306
+default-storage-engine  = InnoDB
+
+# Identifiant unique et journaux de relais de la replique
+server-id               = 196
+relay_log               = mysql-relay
+log_bin                 = mysql-bin
+binlog_format           = ROW
+
+# Replication GTID automatique depuis srv-db1
+gtid_mode               = ON
+enforce_gtid_consistency = ON
+
+# Mode lecture seule strict (bloque toute ecriture applicative ou admin accidentelle)
+read_only               = ON
+super_read_only         = ON
+
+skip-name-resolve       = ON

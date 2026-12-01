@@ -1,0 +1,14 @@
+# Surcharge locale .htaccess — Portail Frontend Byzacia Agro (pris en compte sans restart Apache)
+Options -Indexes
+
+# 1. Pages d'erreur personnalisees
+ErrorDocument 404 /erreurs/404.html
+ErrorDocument 403 /erreurs/403.html
+
+# 2. Redirection locale propre : /catalogue renvoie vers la section catalogue du Frontend
+Redirect 302 /catalogue http://portail.sousse.byzacia.tn/?vue=catalogue#catalogue
+
+# 3. En-tete HTTP personnalise prouvant l'execution de mod_headers via .htaccess
+<IfModule mod_headers.c>
+    Header set X-Byzacia-Site "Sousse-Frontend"
+</IfModule>

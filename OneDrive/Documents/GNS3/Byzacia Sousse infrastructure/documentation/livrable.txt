@@ -1,0 +1,65 @@
+Projet Intégré Systèmes et Réseaux — Phase 2 : Réseau et services par site (Validation 2)
+Semaine 6 · 50 % de la note finale · Démonstration sur GNS3 · Aucun dépôt
+
+Tous les membres du groupe ont déployé sous GNS3 les parties validées dans la conception de la phase 1 : le FAI et les sites. Lors de cette validation, tout doit fonctionner au sein de chaque site : chaque service est consommé par un client situé dans un autre VLAN du même site (le FAI n’est pas concerné par les VLAN : seul un client de test est attendu).
+
+Important
+
+Lors de la validation, les cartes réseau de toutes les VM doivent être en mode Host-Only : aucune autre configuration ne sera acceptée.
+Chaque membre doit connaître la totalité du travail réalisé par le groupe : il peut être questionné sur n’importe quelle tâche, y compris celles du FAI ou d’un autre site.
+Ce qui sera vérifié — Volet réseau
+Chaque site (étudiants 2 à 5)
+
+la topologie validée en phase 1 est déployée sous GNS3 ;
+au moins 3 VLAN sont créés et le routage inter-VLAN est fonctionnel ;
+les liens entre les commutateurs (au moins 3 par site) sont agrégés ;
+les postes clients reçoivent leur configuration IP automatiquement (DHCP ou autre méthode de configuration automatique activée sur un routeur) ;
+le filtrage inter-VLAN par ACL est en place : un flux autorisé aboutit, un flux non prévu est refusé, et les compteurs de correspondance des règles sont consultés.
+FAI (étudiant 1)
+
+les R = N + 1 routeurs sont interconnectés en point-à-point et en maillage complet, avec accès à Internet ;
+le routage dynamique OSPF est configuré sur les routeurs du FAI
+l’adressage est conforme au plan validé en phase 1.
+Ce qui sera vérifié — Volet système
+Les VM Linux serveurs et clients sont créées sous VMware et intégrées à la topologie GNS3 du site. Vous démontrez les services hébergés dans les sites, selon la répartition validée en phase 1, chacun depuis un client d’un autre VLAN du même site.
+
+Service	Ce qui sera démontré
+Résolution de noms	Zones directes et inverses, en IPv4 ou en IPv6 ; résolution directe et inverse depuis un client. Seul le client local utilise le service : la résolution passe par le serveur DNS, et non par une résolution locale.
+Gestion centralisée des utilisateurs	Création d’un utilisateur et d’un groupe dans la branche du site, puis ouverture de session avec ce compte, sans compte local, sur une VM Linux d’un autre VLAN.
+Hébergement web et SGBD	
+accès par son nom, depuis un poste d’un autre VLAN, à une application hébergée sur le serveur ;
+opérations de création, lecture, mise à jour et suppression (CRUD) sur la base de données, l’application stockant ses données dans le SGBD ;
+hébergement virtuel par nom, configuration locale, pages dynamiques et droits par hôte d’origine mis en œuvre.
+Supervision des métriques	Collecte des métriques système d’au moins deux machines du site et des indicateurs du service monitoring, affichage dans un tableau de bord, déclenchement d’une alerte après l’arrêt volontaire d’un service, création des fichiers d’unité.
+Ressources partagées (NFS et FTP)	
+montage d’un répertoire personnel exporté sur un poste d’un autre VLAN ;
+création d’un fichier par un utilisateur de l’annuaire, puis vérification de son propriétaire côté serveur ;
+refus du montage depuis un hôte non autorisé ;
+transfert FTP avec un compte de l’annuaire (dépôt et récupération d’un fichier) et refus de l’accès anonyme.
+Messagerie (optionnelle)	Envoi et réception d’un message entre deux utilisateurs en local, depuis des postes de VLAN différents, avec le client graphique configuré en IMAP et en SMTP authentifié.
+Hors périmètre de la Validation 2
+
+Les éléments suivants relèvent de la validation finale et ne sont pas attendus en semaine 6 :
+
+l’interconnexion des sites à travers le FAI (tunnels UDP) ;
+le routage statique entre les sites et le FAI ;
+la traduction d’adresses et la publication des services ;
+l’interopérabilité IPv4/IPv6 ;
+la consommation des services depuis un autre site ;
+la dépendance des services entre les sites ;
+le filtrage inter-sites.
+Déroulement de la validation
+Date et créneau : Semaine 6. L’ordre de passage vous est communiqué par votre tuteur, par mail et sur l’espace Blackboard.
+Démonstration de groupe enchaînée (durée totale : 15 à 20 minutes) : chaque membre montre son site ou le FAI. Elle est suivie de questions individuelles, qui peuvent porter sur n’importe quelle tâche du groupe.
+Les topologies GNS3 et les VM doivent être démarrées et opérationnelles avant le début du créneau.
+Aucun dépôt n’est demandé sur Blackboard.
+Évaluation
+La Validation 2 compte pour 50 % de la note finale. Elle donne lieu à trois notes : suivi (S), validation individuelle (Vi) et validation de groupe (Vg), selon les modalités présentées en séance de lancement.
+
+Avant la validation
+☐Topologie GNS3 et VM démarrées, cartes réseau des VM en mode Host-Only ;
+☐VLAN et agrégation des liens vérifiés ;
+☐Adressage automatique des clients vérifié ;
+☐Règles ACL testées (flux autorisé, flux refusé, compteurs) ;
+☐Chaque service hébergé testé depuis un client d’un autre VLAN ;
+☐Scénarios de démonstration préparés.

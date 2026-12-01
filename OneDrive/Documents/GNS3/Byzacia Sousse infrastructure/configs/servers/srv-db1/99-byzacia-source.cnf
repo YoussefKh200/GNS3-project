@@ -1,0 +1,25 @@
+# ============================================================================
+# BYZACIA AGRO — Sousse | srv-db1 (172.16.0.195) — MySQL 8 Source Configuration
+# Emplacement cible : /etc/mysql/mysql.conf.d/99-byzacia-source.cnf
+# ============================================================================
+
+[mysqld]
+# Ecoute reseau pour srv-web, srv-db2, VLAN 99 et DBA Sfax
+bind-address            = 0.0.0.0
+port                    = 3306
+
+# Moteur transactionnel ACID par defaut
+default-storage-engine  = InnoDB
+
+# Identifiant unique et journalisation binaire pour la replication vers srv-db2
+server-id               = 195
+log_bin                 = mysql-bin
+binlog_format           = ROW
+binlog_expire_logs_seconds = 604800
+
+# Replication GTID fiable
+gtid_mode               = ON
+enforce_gtid_consistency = ON
+
+# Desactiver la resolution DNS inverse des clients SQL pour rapidite et determinisme IP
+skip-name-resolve       = ON

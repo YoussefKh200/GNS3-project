@@ -1,0 +1,21 @@
+# ============================================================================
+# Surcharge locale .htaccess — ERP Backend (RESERVE EXCLUSIVEMENT A L'ADMIN !)
+# Bloque tout poste hors VLAN 99 ADMIN-IT (172.16.0.224/28) avec une page 403
+# ============================================================================
+Options -Indexes +FollowSymLinks
+
+# Page 403 personnalisee affichee aux utilisateurs VLAN 10/20
+ErrorDocument 403 /403-admin.html
+
+# Autoriser l'affichage de la page d'erreur 403 elle-meme pour tous
+<Files "403-admin.html">
+    Require all granted
+</Files>
+
+# Restreindre tout le reste (index.php CRUD & sql.php) au VLAN 99 Admin (+ DBA Sfax .36)
+<FilesMatch "\.(php)$">
+    Require ip 172.16.0.224/28 203.0.113.36 127.0.0.1
+</FilesMatch>
+
+RewriteEngine On
+RewriteRule ^lots/?$ index.php [L,QSA]

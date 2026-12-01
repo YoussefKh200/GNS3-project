@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>403 — Accès Réservé à l'Administrateur | Byzacia Agro</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 0; background: #fef2f2; color: #7f1d1d; display: flex; min-height: 100vh; align-items: center; justify-content: center; }
+        .box { max-width: 580px; background: #fff; padding: 2.2rem; border-radius: 10px; border-top: 6px solid #dc2626; box-shadow: 0 4px 16px rgba(0,0,0,0.1); text-align: center; }
+        h1 { margin-top: 0; font-size: 1.5rem; }
+        p { color: #374151; line-height: 1.6; }
+        code { background: #fee2e2; color: #991b1b; padding: 0.15rem 0.4rem; border-radius: 4px; }
+        a.btn { display: inline-block; margin-top: 1rem; padding: 0.65rem 1.2rem; background: #1b4332; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 600; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h1>Accès Refusé (HTTP 403) — Zone Administrateur</h1>
+    <p>L'application backend <code>erp.sousse.byzacia.tn</code> (gestion CRUD &amp; SGBD) est strictement réservée au poste <strong>Administrateur IT (VLAN 99 — <code>172.16.0.224/28</code>)</strong>.</p>
+    <p>Les postes utilisateurs (<code>VLAN 10 / VLAN 20</code>) disposent uniquement d'un droit de consultation sur le <strong>Frontend public</strong>.</p>
+    <a class="btn" href="http://portail.sousse.byzacia.tn/">← Retourner au Catalogue Frontend</a>
+</div>
+</body>
+</html>
