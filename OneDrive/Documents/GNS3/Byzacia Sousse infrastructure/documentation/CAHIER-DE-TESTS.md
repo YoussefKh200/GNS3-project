@@ -1,6 +1,6 @@
 # Cahier de Tests et Scénario de Démonstration — Site de Sousse
 
-Ce document fournit le **protocole exact de démonstration devant le jury** avec l'architecture à **4 machines virtuelles** :
+Ce document fournit le protocole de démonstration du socle existant (4 VM) et décrit séparément l'extension optionnelle de messagerie. La VM mail bonus n'est pas encore présente dans la topologie GNS3 et doit être créée avant sa démonstration.
 - **Sur le commutateur `SW-ACC1` (même switch côté postes) :**
   - **`user-sousse`** (`Fa1/5` — `VLAN 10 COMMERCIAL` — DHCP `172.16.0.11/25`) : **Accès Frontend uniquement** (`portail.sousse.byzacia.tn`).
   - **`admin-sousse`** (`Fa1/8` — `VLAN 99 ADMIN-IT` — DHCP `172.16.0.230/28`) : **Accès complet à tout** (Frontend + Panneau Admin ERP CRUD + Console SGBD Web + SSH sur tous les équipements + MySQL `3306` direct).
@@ -81,4 +81,51 @@ Dans l'onglet VMware **`admin-sousse`** (`admin` / `byzacia2026`, reliée au **m
 
 ## PARTIE B — Validation Finale (Janvier 2027 — Inter-Sites)
 1. Relier `RT-SOUSSE Gi0/0` au tunnel UDP vers `R2` (`203.0.113.133/30`) et exécuter `sudo bash /home/admin/servers/client-sousse/setup-client-sousse.sh phase3` sur `user-sousse` et `admin-sousse`.
-2. Vérifier `show ip nat translations` (`203.0.113.18` ↔ `srv-web .194`, `203.0.113.19` ↔ `srv-sgbd .195`, et PAT `203.0.113.17` pour `user-sousse` & `admin-sousse`) et `show ip access-lists DENY_PRIVATE_IP`.
+2. Vérifier `show ip nat translations` (`203.0.113.18` ↔ `srv-web .194`, `203.0.113.19` ↔ `srv-sgbd .195`, `203.0.113.21` ↔ `srv-mail .197` si le bonus est installé, et PAT `203.0.113.17` pour `user-sousse` & `admin-sousse`) et `show ip access-lists DENY_PRIVATE_IP`.
+
+## PARTIE C — Démonstration bonus messagerie (`srv-mail` — `172.16.0.197/27`)
+
+> `srv-mail` est déployée sous Debian 12 en Host-Only (`VMnet1`), reliée à **`SW-ACC2 Fa1/10`** (`VLAN 30`), avec **Postfix** (`:25`, `:587` STARTTLS) + **Dovecot** (`IMAPS :993`, `POP3S :995`, `LMTP`). En **Validation 2 (intra-site)**, le mode `phase2` fournit les boîtes locales `commercial@byzacia.tn` (`VLAN 10`) et `admin@byzacia.tn` (`VLAN 99`) conformément à `livrable.txt`; en **Validation 3**, `sudo bash setup-srv-mail.sh phase3` bascule l'authentification sur l'annuaire OpenLDAP de Tunis (`203.0.113.6`).
+
+### Étape 1 — Vérifier le service et la sécurité sur `srv-mail`
+
+```bash
+sudo bash /home/admin/servers/srv-mail/setup-srv-mail.sh test commercial@byzacia.tn
+sudo postfix check
+sudo doveconf -n
+sudo ss -lntp | grep -E ':(25|587|993|995)\b'
+sudo postconf -h smtpd_relay_restrictions
+```
+
+### Étape 2 — Démontrer l'envoi/réception entre deux VLAN (`VLAN 10` ↔ `VLAN 99`)
+
+`Thunderbird` et le certificat TLS `/etc/ssl/byzacia/mail.crt` sont déjà préinstallés sur **`user-sousse`** (`VLAN 10`) et **`admin-sousse`** (`VLAN 99`) :
+
+| Poste | Compte Mail (Validation 2) | Mot de passe | Serveur Entrant (IMAPS) | Serveur Sortant (Submission) |
+|---|---|---|---|---|
+| **`user-sousse` (`VLAN 10`)** | `commercial@byzacia.tn` | `ByzaciaMail2026!` | `mail.sousse.byzacia.tn` · `993` (`SSL/TLS`) | `mail.sousse.byzacia.tn` · `587` (`STARTTLS`) |
+| **`admin-sousse` (`VLAN 99`)** | `admin@byzacia.tn` | `ByzaciaMail2026!` | `mail.sousse.byzacia.tn` · `993` (`SSL/TLS`) | `mail.sousse.byzacia.tn` · `587` (`STARTTLS`) |
+
+Vous pouvez également démontrer en direct en ligne de commande (ou dans Thunderbird) :
+1. **Envoi authentifié `TLSv1.3` depuis `user-sousse` (`VLAN 10`) → `admin@byzacia.tn` (`VLAN 99`)** :
+   ```bash
+   swaks --server mail.sousse.byzacia.tn:587 --tls --auth PLAIN \
+     --auth-user "commercial@byzacia.tn" --auth-password "ByzaciaMail2026!" \
+     --from "commercial@byzacia.tn" --to "admin@byzacia.tn" \
+     --header "Subject: Test Sousse VLAN 10" --body "Message envoye depuis VLAN 10"
+   ```
+2. **Lecture IMAPS `:993` sur `admin-sousse` (`VLAN 99`)** :
+   ```bash
+   curl -s --url "imaps://mail.sousse.byzacia.tn:993/INBOX;UID=1" --user "admin@byzacia.tn:ByzaciaMail2026!"
+   ```
+3. **Preuve anti-relais ouvert (`554 5.7.1 Access denied`) & filtrage ACL port `25` depuis `VLAN 10`** :
+   ```bash
+   nc -zv -w 2 172.16.0.197 25   # BLOQUÉ par ACL-VLAN-USERS sur RT-SOUSSE
+   swaks --server mail.sousse.byzacia.tn:587 --tls --from intrus@ext.org --to cible@ailleurs.com # REJETÉ 554 5.7.1
+   ```
+
+### Étape 3 — Vérifier DNS, ACL et publication en phase 3
+
+- En phase 2, vérifier la résolution du nom et les connexions TLS depuis les deux VLAN : `getent hosts mail.sousse.byzacia.tn`, `openssl s_client -connect mail.sousse.byzacia.tn:993 -servername mail.sousse.byzacia.tn` et `openssl s_client -starttls smtp -connect mail.sousse.byzacia.tn:587 -servername mail.sousse.byzacia.tn`.
+- Montrer sur `RT-SOUSSE` `show ip access-lists ACL-PROTECT-SERVEURS` et les traductions NAT; seules les sessions de test autorisées vers `172.16.0.197` doivent réussir.
+- En phase 3, l'équipe DNS doit publier l'enregistrement A interne/externe et le MX du domaine, et l'équipe réseau doit valider l'adresse simulée `203.0.113.21`. Vérifier ensuite `dig A mail.sousse.byzacia.tn`, `dig MX byzacia.tn` et la réception SMTP depuis l'extérieur autorisé.

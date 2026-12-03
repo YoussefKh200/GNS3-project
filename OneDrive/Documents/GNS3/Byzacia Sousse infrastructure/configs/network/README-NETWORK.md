@@ -12,7 +12,7 @@ Ce dossier contient les configurations de référence du site de **Sousse** (`RT
 | `SW-CORE` | Cisco `c3725` EtherSwitch | `c3725-adventerprisek9-mz.124-15.T14.image` | Slot 1 : `NM-16ESW` (`Fa1/0`..`Fa1/15`) + `disk0: 16 Mo` (`vlan.dat` persistant) |
 | `SW-ACC1` | Cisco `c3725` EtherSwitch | `c3725-adventerprisek9-mz.124-15.T14.image` | Slot 1 : `NM-16ESW` (`Fa1/0`..`Fa1/15`) + `disk0: 16 Mo` (`vlan.dat` persistant) |
 | `SW-ACC2` | Cisco `c3725` EtherSwitch | `c3725-adventerprisek9-mz.124-15.T14.image` | Slot 1 : `NM-16ESW` (`Fa1/0`..`Fa1/15`) + `disk0: 16 Mo` (`vlan.dat` persistant) |
-| `R2-FAI-MOCK` *(opt.)* | Cisco `c7200` | `c7200-adventerprisek9-mz.153-3.XB12.image` | Bouchon local pour tester la Phase 3 (NAT `.18/.19/.20`, DBA `.36`, Supervision `.34`) |
+| `R2-FAI-MOCK` *(opt.)* | Cisco `c7200` | `c7200-adventerprisek9-mz.153-3.XB12.image` | Bouchon local pour tester la Phase 3 (NAT `.18/.19/.20`, `.21` mail bonus si déployé, DBA `.36`, Supervision `.34`) |
 
 > **Initialisation automatique au 1er démarrage :** Les `startup-config` intègrent un applet EEM (`BOOT_INIT_VLANS` / `BOOT_SSH_KEYS`) qui s'exécute automatiquement lors du tout premier boot pour créer `vlan.dat` (`10, 20, 30, 99, 999` en `vtp transparent`), générer les clés RSA SSHv2 et sauvegarder en NVRAM.
 
@@ -33,9 +33,10 @@ Ce dossier contient les configurations de référence du site de **Sousse** (`RT
 | `SW-ACC1 : Fa1/8` | Libre (2e poste `DIRECTION`) | Accès **`VLAN 20`** (`DIRECTION` — DHCP) |
 | `SW-ACC2 : Fa1/5` | **VM `srv-web`** (`Host-Only VMnet3`) | Accès **`VLAN 30`** (`172.16.0.194/27`) |
 | `SW-ACC2 : Fa1/6` | **VM `srv-db1`** (`Host-Only VMnet4`) | Accès **`VLAN 30`** (`172.16.0.195/27`) |
-| `SW-ACC2 : Fa1/7` | **VM `srv-db2`** (`Host-Only VMnet5`) | Accès **`VLAN 30`** (`172.16.0.196/27`) |
+| `SW-ACC2 : Fa1/7` | **VM `srv-db2`** (`Host-Only VMnet5`, si utilisée) | Accès **`VLAN 30`** (`172.16.0.196/27`) |
 | `SW-ACC2 : Fa1/8` | `VPCS-ADMIN-IT` *(déjà câblé)* | Accès **`VLAN 99`** (`ADMIN-IT` — DHCP) |
 | `SW-ACC2 : Fa1/9` | **VM Admin** (`Host-Only VMnet6`, si utilisée) | Accès **`VLAN 99`** (`ADMIN-IT`) |
+| `SW-ACC2 : Fa1/10` | **VM `srv-mail`** (`Host-Only VMnet7`) | Accès **`VLAN 30`** (`172.16.0.197/27`) |
 
 ---
 

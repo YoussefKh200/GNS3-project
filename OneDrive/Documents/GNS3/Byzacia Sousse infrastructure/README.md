@@ -9,7 +9,7 @@
 
 Complete **Systems & Network Infrastructure** for the **Sousse Regional Branch** of **Byzacia Agro** (Tunisian Extra Virgin Olive Oil enterprise), built and validated end-to-end in **GNS3** and **VMware Workstation (Host-Only)**.
 
-The Sousse branch operates an **IPv4-only (`172.16.0.0/22`)** enterprise network segmented with **VLSM**, a redundant **Spanning Tree + EtherChannel** switching core, **Router-on-a-Stick** inter-VLAN routing with **100% Cisco ACL packet filtering**, and a **2-tier Web & Database backend** (`Apache2 + mod_php` and `Oracle MySQL 8.4 LTS`) serving segregated Employee (`VLAN 10`) and IT Administrator (`VLAN 99`) workstations.
+The Sousse branch operates an **IPv4-only (`172.16.0.0/22`)** enterprise network segmented with **VLSM**, a redundant **Spanning Tree + EtherChannel** switching core, **Router-on-a-Stick** inter-VLAN routing with **100% Cisco ACL packet filtering**, a **2-tier Web & Database backend** (`Apache2 + mod_php` and `Oracle MySQL 8.4 LTS`), and a dedicated **Mail Server (`srv-mail` — `Postfix + Dovecot` over `TLSv1.3`)** serving segregated Employee (`VLAN 10`) and IT Administrator (`VLAN 99`) workstations.
 
 ---
 
@@ -27,6 +27,7 @@ flowchart TD
     ADMIN["admin-sousse (Debian 12 XFCE)<br/>VLAN 99 — DHCP 172.16.0.230/28<br/>Full Admin (ERP CRUD, SQL, SSH)"]
     WEB["srv-web (Debian 12 CLI)<br/>VLAN 30 — Static 172.16.0.194/27<br/>Apache2 + libapache2-mod-php"]
     SGBD["srv-sgbd (Debian 12 CLI)<br/>VLAN 30 — Static 172.16.0.195/27<br/>Oracle MySQL 8.4 LTS"]
+    MAIL["srv-mail (Debian 12 CLI)<br/>VLAN 30 — Static 172.16.0.197/27<br/>Postfix + Dovecot (IMAPS/STARTTLS)"]
 
     FAI -.->|"Gi0/0 (DENY_PRIVATE_IP)"| RT
     RT ---|"Gi1/0 ↔ Fa1/0 (802.1Q Trunk)"| CORE
@@ -38,6 +39,7 @@ flowchart TD
     ACC1 ---|"Fa1/8 (VLAN 99)"| ADMIN
     ACC2 ---|"Fa1/5 (VLAN 30)"| WEB
     ACC2 ---|"Fa1/6 (VLAN 30)"| SGBD
+    ACC2 ---|"Fa1/10 (VLAN 30)"| MAIL
 ```
 
 ---
@@ -81,13 +83,13 @@ flowchart TD
 | :---: | :--- | :--- | :---: | :--- | :--- |
 | **10** | `COMMERCIAL` | `172.16.0.0/25` (`255.255.255.128`) | 126 | `172.16.0.1` | DHCP (`.11+` → `user-sousse = .11`) |
 | **20** | `DIRECTION` | `172.16.0.128/26` (`255.255.255.192`) | 62 | `172.16.0.129` | DHCP (`.139+`) |
-| **30** | `SERVEURS` | `172.16.0.192/27` (`255.255.255.224`) | 30 | `172.16.0.193` | Static (`srv-web = .194`, `srv-sgbd = .195`) |
+| **30** | `SERVEURS` | `172.16.0.192/27` (`255.255.255.224`) | 30 | `172.16.0.193` | Static (`srv-web = .194`, `srv-sgbd = .195`, `srv-mail = .197`) |
 | **99** | `ADMIN-IT` | `172.16.0.224/28` (`255.255.255.240`) | 14 | `172.16.0.225` | Switches `.227–.229` · DHCP `.230+` (`admin-sousse = .230`) |
 | **999** | `UNUSED-NATIVE` | *Unrouted* | — | `Gi1/0.999` (no IP) | Native trunk VLAN & disabled ports |
 
 ### Public Block & WAN Link (`203.0.113.16/28` & `203.0.113.132/30`)
 * **WAN Point-to-Point:** `203.0.113.133/30` (FAI `R2`) ↔ `203.0.113.134/30` (`RT-SOUSSE Gi0/0`)
-* **Public NAT/PAT Pool:** `.17` = Client PAT Overload · `.18` = Static NAT `srv-web` · `.19` = Static NAT `srv-sgbd`
+* **Public NAT/PAT Pool:** `.17` = Client PAT Overload · `.18` = Static NAT `srv-web` · `.19` = Static NAT `srv-sgbd` · `.21` = optional mail NAT (`srv-mail`)
 
 ---
 
@@ -106,10 +108,14 @@ Byzacia Sousse infrastructure/
 │   │   └── R2-FAI-MOCK.cfg                 # Optional ISP test router for Phase 3 NAT testing
 │   └── servers/                            # Linux provisioning scripts & web/SQL apps
 │       ├── client-sousse/                  # XFCE client setup (Phase 2 local / Phase 3 LDAP+NFS)
+│       ├── mail-client/                    # Optional Thunderbird client setup for the mail demo
+│       ├── srv-mail/                       # Optional Postfix/Dovecot + LDAP mail server setup
 │       ├── srv-web/                        # Apache2 VHosts, .htaccess, Frontend & ERP CRUD PHP
 │       ├── srv-db1/                        # MySQL 8.4 config, schema (InnoDB/MyISAM/MEMORY) & grants
 │       └── srv-db2/                        # Optional MySQL 8.4 GTID Read-Only Replica setup
 └── documentation/
+    ├── CONCEPTION-TECHNIQUE.md             # Architecture Sousse, hypothèses et points à confirmer
+    ├── PROJECT-TODO.md                     # Suivi des tâches et journal des mémos
     ├── PROJECT-DOCUMENTATION.md            # Complete step-by-step plain-English build guide
     ├── VM-SETTINGS-GUIDE.md                # Deep-dive VMware .vmx, ubridge & OS configuration
     ├── PROFESSOR-QA-GUIDE.md               # Oral defense Q&A + live practical challenges

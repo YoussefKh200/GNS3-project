@@ -397,6 +397,30 @@
                     }
                 ],
                 "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "9ae02d93-1a70-4a5f-b337-8cec7a46e362",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 1,
+                        "label": {
+                            "text": "1/10"
+                        },
+                        "node_id": "11111111-1111-4111-8111-000000000004",
+                        "port_number": 10
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "text": "0/0"
+                        },
+                        "node_id": "0bff0e52-d2e3-4288-9a16-e95b80114e7c",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
             }
         ],
         "nodes": [
@@ -465,8 +489,8 @@
                 "symbol": ":/symbols/router.svg",
                 "template_id": "d9ce6d39-57db-4f64-8245-51a6d9c3ef2e",
                 "width": 66,
-                "x": -33,
-                "y": -320,
+                "x": -37,
+                "y": -301,
                 "z": 1
             },
             {
@@ -712,8 +736,8 @@
                 "symbol": ":/symbols/server.svg",
                 "template_id": "819757ab-ddc0-439b-bc7b-92952302509a",
                 "width": 49,
-                "x": 267,
-                "y": 240,
+                "x": 171,
+                "y": 204,
                 "z": 1
             },
             {
@@ -750,8 +774,8 @@
                 "symbol": ":/symbols/server.svg",
                 "template_id": "0eb34c61-06c5-43bd-abab-3bea1818e275",
                 "width": 49,
-                "x": 495,
-                "y": 176,
+                "x": 399,
+                "y": 198,
                 "z": 1
             },
             {
@@ -790,6 +814,44 @@
                 "width": 65,
                 "x": -237,
                 "y": 222,
+                "z": 1
+            },
+            {
+                "compute_id": "local",
+                "console": null,
+                "console_auto_start": false,
+                "console_type": "none",
+                "custom_adapters": [],
+                "first_port_name": "",
+                "height": 70,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "srv-mail1",
+                    "x": -9,
+                    "y": -25
+                },
+                "locked": false,
+                "name": "srv-mail1",
+                "node_id": "0bff0e52-d2e3-4288-9a16-e95b80114e7c",
+                "node_type": "vmware",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "adapter_type": "e1000",
+                    "adapters": 1,
+                    "headless": false,
+                    "linked_clone": false,
+                    "on_close": "power_off",
+                    "usage": "",
+                    "use_any_adapter": false,
+                    "vmx_path": "C:\\Users\\youss\\GNS3\\vms\\Byzacia-Sousse\\srv-mail\\srv-mail.vmx"
+                },
+                "symbol": ":/symbols/server.svg",
+                "template_id": "265cbeb0-dfd9-4fde-a8a9-6d0024cc838c",
+                "width": 49,
+                "x": 501,
+                "y": 47,
                 "z": 1
             }
         ]

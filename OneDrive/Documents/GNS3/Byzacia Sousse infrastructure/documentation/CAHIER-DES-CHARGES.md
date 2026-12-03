@@ -1,5 +1,7 @@
 # Cahier des Charges — Infrastructure du Site de Sousse (Byzacia Agro)
 
+> **Note de lecture :** ce document est une déclinaison projet du cahier des charges officiel, complétée par les documents de suivi du groupe. En cas d'écart, l'énoncé officiel et les consignes confirmées par l'enseignant prévalent. Les choix décrits ici ne prouvent pas à eux seuls qu'une fonction a été testée. La messagerie est optionnelle dans l'énoncé; aucun barème de bonus n'y est défini, il faut le confirmer avec l'enseignant.
+
 | Métadonnée | Détail |
 |---|---|
 | **Projet** | Projet Intégré Systèmes & Réseaux (3ᵉ année) — *Byzacia Agro* |
@@ -37,7 +39,7 @@ L'architecture du site de Sousse est conçue dès le départ pour satisfaire suc
 | Jalon | Échéance & Poids | Périmètre exigé pour le site de Sousse | Hors périmètre du jalon |
 |---|---|---|---|
 | **Phase 1** *(Validée)* | Semaine 2 | Conception globale (`PI-SR_V1`), études comparatives, plan VLSM, architectures physique et logique. | Déploiement pratique. |
-| **Phase 2 (Validation 2)** | **Semaine 6 (50 % de la note finale)** · Démo live GNS3 · Aucun dépôt | **Fonctionnement autonome intra-site complet :**<br/>• Topologie GNS3 Sousse + VM VMware en **Host-Only** démarrées avant le créneau ;<br/>• ≥ 3 VLAN (`10, 20, 30, 99` + natif `999`) et routage inter-VLAN sur `RT-SOUSSE` ;<br/>• ≥ 3 commutateurs (`SW-CORE`, `SW-ACC1`, `SW-ACC2`) avec liens inter-switches **agrégés (LACP)** ;<br/>• Configuration IP **automatique (DHCPv4)** sur `RT-SOUSSE` pour les postes clients ;<br/>• **ACL inter-VLAN** actives : démonstration d'un flux autorisé, d'un flux refusé et **lecture des compteurs de correspondance (`matches`)** ;<br/>• **Web + SGBD consommés depuis une VM cliente d'un autre VLAN** : accès **par nom**, ≥ 2 VirtualHosts par nom (racines et logs distincts), `.htaccess` (redirections, auth, pages d'erreur) sans redémarrage, `mod_php` intégré, **CRUD complet** sur MySQL, privilèges par couple `utilisateur@hôte`, `InnoDB` ACID + choix moteur par table, et réplication MySQL source → réplique RO. | Tunnels UDP vers le FAI, routage statique site ↔ FAI, NAT/PAT et publication publique, interopérabilité IPv4/IPv6, consommation ou dépendance inter-sites, filtrage inter-sites. |
+| **Phase 2 (Validation 2)** | **Semaine 6 (50 % de la note finale)** · Démo live GNS3 · Aucun dépôt | **Fonctionnement autonome intra-site complet :**<br/>• Topologie GNS3 Sousse + VM VMware en **Host-Only** démarrées avant le créneau ;<br/>• ≥ 3 VLAN (`10, 20, 30, 99` + natif `999`) et routage inter-VLAN sur `RT-SOUSSE` ;<br/>• ≥ 3 commutateurs (`SW-CORE`, `SW-ACC1`, `SW-ACC2`) avec liens inter-switches agrégés (**EtherChannel statique `mode on` dans la configuration actuelle; ce n'est pas LACP**) ;<br/>• Configuration IP **automatique (DHCPv4)** sur `RT-SOUSSE` pour les postes clients ;<br/>• **ACL inter-VLAN** actives : démonstration d'un flux autorisé, d'un flux refusé et **lecture des compteurs de correspondance (`matches`)** ;<br/>• **Web + SGBD consommés depuis une VM cliente d'un autre VLAN** : accès **par nom**, ≥ 2 VirtualHosts par nom (racines et logs distincts), `.htaccess` (redirections, auth, pages d'erreur) sans redémarrage, `mod_php` intégré, **CRUD complet** sur MySQL, privilèges par couple `utilisateur@hôte`, `InnoDB` ACID + choix moteur par table, et réplication MySQL source → réplique RO. | Tunnels UDP vers le FAI, routage statique site ↔ FAI, NAT/PAT et publication publique, interopérabilité IPv4/IPv6, consommation ou dépendance inter-sites, filtrage inter-sites. |
 | **Phase 3 (Validation Finale)** | **Session d'examens Janvier 2027** | **Intégration globale multi-sites à travers Atlas Telecom :**<br/>• Interconnexion `RT-SOUSSE Gi0/0` ↔ `R2` par tunnel UDP + route par défaut statique + connectivité Internet via GNS3/FAI ;<br/>• Script obligatoire **`DENY_PRIVATE_IP`** appliqué sur `Gi0/0` (`in` et `out`) ;<br/>• Publication **NAT statique** (`.18`, `.19`, `.20`) et sortie **PAT** (`.17`) + filtrage inter-sites ;<br/>• Utilisation obligatoire des **serveurs DNS du groupe** (Tunis `.5` / Sfax `.35`, avec forwarding Internet ex. `8.8.8.8`) ;<br/>• Consultation des applications Web de Sousse par leur nom depuis les sites IPv4 et IPv6 (NAT64 + DNS64) ;<br/>• Accès distant au SGBD (`.19:3306`) par le DBA d'un autre site (`.36`) et refus des accès directs non prévus ;<br/>• Collecte *pull* HTTP des métriques des serveurs et services de Sousse par Prometheus Sfax (`.34`) ;<br/>• Consommation depuis Sousse de l'annuaire LDAP Tunis (`.6`, session Linux sans compte local) et des partages NFSv4 / FTP passif de Bizerte (`.51`). | — |
 
 ---
@@ -146,7 +148,8 @@ flowchart TD
 | `203.0.113.18` | **NAT statique** | `srv-web` (`172.16.0.194`) | Publication HTTP/HTTPS (`80/443`) vers tous les sites (IPv4 et IPv6 via NAT64/DNS64) + Supervision Sfax (`9100`, `9117`) |
 | `203.0.113.19` | **NAT statique** | `srv-db1` (`172.16.0.195`) | Publication MySQL (`3306`) pour l'administration distante DBA Sfax (`203.0.113.36`) + Supervision Sfax (`9100`, `9104`) |
 | `203.0.113.20` | **NAT statique** | `srv-db2` (`172.16.0.196`) | Collecte des métriques (`9100`, `9104`) de la réplique par Prometheus Sfax (`203.0.113.34`) |
-| `203.0.113.21` – `.30` | Réserve | — | 10 adresses publiques réservées aux évolutions futures |
+| `203.0.113.21` | **NAT statique** | `srv-mail` (`172.16.0.197`) | SMTP (`25`), submission (`587`), IMAPS (`993`) et POP3S (`995`) — service optionnel |
+| `203.0.113.22` – `.30` | Réserve | — | 9 adresses publiques réservées aux évolutions futures |
 
 ---
 
@@ -154,7 +157,7 @@ flowchart TD
 
 ### 4.1 Commutation et Haute Disponibilité (`SW-CORE`, `SW-ACC1`, `SW-ACC2`) — *Phases 2 & 3*
 1. **Segmentation VLAN** : Déclarer les VLAN `10`, `20`, `30`, `99` et `999` en mode `vtp transparent` sur les 3 commutateurs (`c3725 + NM-16ESW`, stockés de façon persistante sur `disk0:vlan.dat`).
-2. **Agrégation de liens (EtherChannel)** : Regrouper les doubles liaisons inter-commutateurs en 3 Port-channels (`channel-group 1/2/3 mode on`) configurés en trunk 802.1Q (`native vlan 999`, `allowed vlan 10,20,30,99`).
+2. **Agrégation de liens (EtherChannel)** : Regrouper les doubles liaisons inter-commutateurs en 3 Port-channels (`channel-group 1/2/3 mode on`) configurés en trunk 802.1Q (`native vlan 999`, `allowed vlan 10,20,30,99`). Le mode `on` crée une agrégation statique; ne pas la désigner comme LACP.
 3. **Spanning Tree (`PVST`)** : Configurer `SW-CORE` en pont racine primaire (`priority 4096`) et `SW-ACC2` en secondaire (`priority 8192`) sur les VLAN `10, 20, 30, 99`. Activer `PortFast` sur les ports d'accès, et éteindre (`shutdown` dans `VLAN 999`) tous les ports inutilisés.
 
 ### 4.2 Routage inter-VLAN, DHCPv4 et NAT (`RT-SOUSSE`)
@@ -163,7 +166,7 @@ flowchart TD
    - *Note de transition Phase 2 → Phase 3 pour la résolution de noms* : En **Phase 2** (tunnels FAI hors périmètre), la VM cliente `client-sousse` dispose des entrées de test dans `/etc/hosts` pointant `portail.sousse.byzacia.tn` (`www.byzacia.tn`) et `erp.sousse.byzacia.tn` vers `172.16.0.194` afin de démontrer l'accès par nom et les VirtualHosts d'un VLAN à l'autre. En **Phase 3**, ces entrées locales sont supprimées et la résolution passe **obligatoirement** par les serveurs DNS `BIND9` du groupe (`203.0.113.5` / `203.0.113.35`), qui renvoient `172.16.0.194` à la vue interne Sousse et `203.0.113.18` aux autres sites (ainsi que la synthèse `AAAA` DNS64 aux sites IPv6).
 3. **Routage WAN & Traduction d'adresses (`Phase 3`)** :
    - Route statique par défaut `ip route 0.0.0.0 0.0.0.0 203.0.113.133`.
-   - Correspondances NAT statiques `.18` ↔ `.194`, `.19` ↔ `.195`, `.20` ↔ `.196` et PAT dynamique `overload` sur `203.0.113.17` pour `172.16.0.0/22`.
+   - Correspondances NAT statiques `.18` ↔ `.194`, `.19` ↔ `.195`, `.20` ↔ `.196` (si la réplique est publiée) et `.21` ↔ `.197` pour le mail bonus; PAT dynamique `overload` sur `203.0.113.17` pour `172.16.0.0/22`.
 
 ### 4.3 Filtrage par ACL sur `RT-SOUSSE` (sans équipement/logiciel tiers)
 
@@ -187,9 +190,11 @@ Conformément à la section 2.4.3 de `Cahier_des_Charges.docx`, chaque politique
 
 | Nom de l'ACL | Interface & Sens | Règles séquentielles mises en œuvre | Cas démontrés (compteurs `matches`) |
 |---|---|---|---|
-| **`ACL-VLAN-USERS`** | `Gi1/0.10 in`<br/>`Gi1/0.20 in` | 1. **Refus explicite** de SSH (`TCP 22`) vers toute destination (`deny tcp any any eq 22`)<br/>2. **Refus explicite** de MySQL (`TCP 3306`) vers `VLAN 30` et `.19` (`deny tcp any 172.16.0.192 0.0.0.31 eq 3306`)<br/>3. Autorisation des retours `established` depuis `VLAN 99`, puis **refus explicite** vers `VLAN 99` (`172.16.0.224/28`)<br/>4. **Autorisation stricte des seuls ports des services consommés** : DHCP (`UDP 67/68`), DNS (`UDP/TCP 53`), Web (`TCP 80, 443`), LDAP (`TCP 389`), NFSv4 (`TCP 2049`), FTP (`TCP 21`, `40000–40100`), Messagerie optionnelle (`TCP 143, 993, 587, 25`), et ICMP (`echo`, `echo-reply`)<br/>5. **Refus final** (`deny ip any any`) | • **Autorisé** : Navigation HTTP/HTTPS depuis `VLAN 10` vers `srv-web` (`172.16.0.194:80/443`) → compteur `permit` s'incrémente.<br/>• **Refusé** : Connexion directe `mysql` (`:3306`) ou `ssh` (`:22`) depuis `VLAN 10` vers `srv-db1`/`srv-web` → bloquée et compteur `deny` s'incrémente. |
+| **`ACL-VLAN-USERS`** | `Gi1/0.10 in`<br/>`Gi1/0.20 in` | 1. **Refus explicite** de SSH (`TCP 22`) vers toute destination (`deny tcp any any eq 22`)<br/>2. **Refus explicite** de MySQL (`TCP 3306`) vers `VLAN 30` et `.19` (`deny tcp any 172.16.0.192 0.0.0.31 eq 3306`)<br/>3. Autorisation des retours `established` depuis `VLAN 99`, puis **refus explicite** vers `VLAN 99` (`172.16.0.224/28`)<br/>4. **Autorisation stricte des seuls ports des services consommés** : DHCP (`UDP 67/68`), DNS (`UDP/TCP 53`), Web (`TCP 80, 443`), LDAP (`TCP 389`), NFSv4 (`TCP 2049`), FTP (`TCP 21`, `40000–40100`), Messagerie bonus vers `srv-mail` (`TCP 587, 993, 995`), et ICMP (`echo`, `echo-reply`)<br/>5. **Refus final** (`deny ip any any`) | • **Autorisé** : Navigation HTTP/HTTPS depuis `VLAN 10` vers `srv-web` (`172.16.0.194:80/443`) → compteur `permit` s'incrémente.<br/>• **Refusé** : Connexion directe `mysql` (`:3306`) ou `ssh` (`:22`) depuis `VLAN 10` vers `srv-db1`/`srv-web` → bloquée et compteur `deny` s'incrémente. |
 | **`ACL-PROTECT-SERVEURS`** | `Gi1/0.30 out` | *(Protège le VLAN 30 à la fois contre les VLAN locaux et contre les accès WAN après NAT entrant !)*<br/>1. Autorisation des réponses aux connexions initiées par les serveurs (`tcp established`, réponses DNS `UDP 53`, ICMP `echo-reply`/`unreachable`/`time-exceeded`)<br/>2. **SSH (`TCP 22`)** : autorisé **uniquement** depuis `VLAN 99` (`172.16.0.224/28`) ; refus explicite depuis toute autre source (`deny tcp any any eq 22`)<br/>3. **Web (`TCP 80, 443`)** : autorisé depuis `any` vers `srv-web` (`172.16.0.194`)<br/>4. **SGBD (`TCP 3306`)** : autorisé **uniquement** depuis `VLAN 99` (`172.16.0.224/28`) vers `.195`/`.196` et depuis le DBA Sfax (`host 203.0.113.36`) vers `srv-db1` (`.195`) ; refus explicite de toute autre source (`deny tcp any any eq 3306`)<br/>5. **Supervision (`TCP 9100, 9104, 9117`)** : autorisé uniquement depuis Prometheus Sfax (`host 203.0.113.34`) et `VLAN 99` (`172.16.0.224/28`)<br/>6. Diagnostic ICMP `echo` autorisé vers `.194`/`.195`/`.196`<br/>7. **Refus final** (`deny ip any any`) | • **Phase 2** : Seul `VLAN 99` atteint SSH (`:22`) et MySQL (`:3306`) depuis un autre VLAN.<br/>• **Phase 3** : Un client externe quelconque (IPv4 ou IPv6 NAT64) atteint le Web (`.18:80/443`) mais est **refusé** sur `.19:3306` ; seul le DBA Sfax (`.36`) atteint `.19:3306` et seul Prometheus Sfax (`.34`) interroge les exporters. |
 | **`ACL-VTY-ADMIN`** | `line vty 0 4` (`access-class in`) | `permit 172.16.0.224 0.0.0.15` puis `deny any` | Seul `VLAN 99` peut administrer `RT-SOUSSE` en SSHv2. |
+
+Pour le serveur mail bonus, `ACL-PROTECT-SERVEURS` autorise uniquement les ports TCP `25`, `587`, `993` et `995` vers `172.16.0.197`. Postfix doit refuser le relais non authentifié; l'ACL n'est pas un contrôle d'authentification.
 
 ---
 
@@ -259,6 +264,18 @@ Conformément au **Besoin 3** de `Cahier_des_Charges.docx` (§2.4.2) et à la gr
    - **DNS (`Besoin 2`)** : Bascule de `client-sousse` et des serveurs sur les DNS `BIND9` du groupe (`203.0.113.5` primaire Tunis, `203.0.113.35` secondaire Sfax).
    - **Annuaire OpenLDAP (`Besoin 1`)** : Configuration de `libnss-ldapd` / `libpam-ldapd` (`nslcd`) + `pam_mkhomedir` sur `client-sousse` pointant vers `ldap://203.0.113.6` (`dc=byzacia,dc=tn`) afin de permettre **l'ouverture de session Linux par un utilisateur de l'annuaire sans compte local** à travers le FAI.
    - **NFSv4 & FTP passif (`Besoin 5`)** : Installation de `nfs-common` (`idmapd` aligné sur `byzacia.tn`) et d'un client FTP (`lftp` / `filezilla`) sur `client-sousse` pour monter les exports NFSv4 (`203.0.113.51`) et transférer des fichiers en **mode passif** à travers le PAT de `RT-SOUSSE` et la correspondance statique de Bizerte.
+
+### 5.5 Messagerie optionnelle — Extension bonus proposée
+
+Cette extension n'est pas requise pour le socle obligatoire et aucun nombre de points bonus n'est précisé dans l'énoncé officiel. Elle est préparée sur une VM dédiée `srv-mail` en `VLAN 30` (`172.16.0.197/27`), publiée en phase 3 sur l'adresse simulée `203.0.113.21`.
+
+- **Transfert SMTP :** Postfix, distinct du serveur d'accès aux boîtes.
+- **Accès aux boîtes :** Dovecot, avec IMAP et POP3 activés et TLS obligatoire; stockage Maildir.
+- **Client :** Thunderbird sur deux postes GUI de VLAN différents.
+- **Authentification :** Dovecot s'appuie sur l'annuaire LDAP central; le compte de lecture LDAP et les attributs `mail`/`posixAccount` doivent être confirmés avec l'équipe annuaire.
+- **DNS :** le serveur DNS du groupe doit publier l'hôte mail et le MX du domaine. Les vues internes/externes et la résolution IPv6 par DNS64 doivent respecter le plan du groupe.
+- **Sécurité réseau :** seuls SMTP (`25`), submission authentifiée (`587`), IMAPS (`993`) et POP3S (`995`) sont publiés vers `srv-mail`. Postfix refuse le relais non authentifié; le certificat initial est auto-signé pour le laboratoire.
+- **Dépendance de phase 2 :** l'annuaire central est prévu sur un autre site; s'il n'est pas joignable durant la validation intra-site, la démonstration d'authentification LDAP doit être planifiée/clarifiée avec le tuteur. Aucun compte local de secours ne doit être présenté comme authentification LDAP.
 
 ---
 

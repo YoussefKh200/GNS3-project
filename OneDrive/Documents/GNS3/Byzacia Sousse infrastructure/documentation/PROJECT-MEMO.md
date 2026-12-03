@@ -1,10 +1,10 @@
 # Project Memo & Session Log — Byzacia Agro (Site de Sousse)
 
-**Last Updated:** 2026-11-30  
-**Current State:** **CLEAN 8-NODE TOPOLOGY + UPGRADED ROLE-BASED FRONTEND LIVE!**  
+**Last Updated:** 2026-12-03  
+**Current State:** **9-NODE TOPOLOGY + BONUS MAIL SERVER (`srv-mail`) DEPLOYED & LIVE!**  
 **Workspace Repo:** `c:\Users\youss\OneDrive\Documents\GNS3\Byzacia Sousse infrastructure`  
 **Active GNS3 Library Project:** `C:\Users\youss\GNS3\projects\Byzacia Sousse infrastructure\Byzacia Sousse infrastructure.gns3` (`project_id: 4c92a5e0-8b14-4d2c-9f31-7a60e1202603`)  
-**VMware VMs Directory:** `C:\Users\youss\GNS3\vms\Byzacia-Sousse\` *(all 4 VMs set to `headless: false` so all 4 tabs appear inside VMware Workstation; extra VPCS nodes removed and Cisco switch icons applied)*  
+**VMware VMs Directory:** `C:\Users\youss\GNS3\vms\Byzacia-Sousse\` *(all 5 VMs in Host-Only mode on `VMnet1`–`VMnet5`, `headless: false` so all 5 tabs appear inside VMware Workstation)*  
 
 ---
 
@@ -19,7 +19,8 @@
 | **`user-sousse`** | **`SW-ACC1 : Fa1/5`** (Host-Only) | **`VLAN 10` — DHCP (`172.16.0.11/25`)** | **Employee VM (XFCE GUI)** — **Frontend ONLY** (`portail.sousse.byzacia.tn`). Blocked (`403` / ACL) from ERP Admin CRUD, Web SQL Console, SSH (`22`), MySQL (`3306`), and `VLAN 99`. |
 | **`admin-sousse`** | **`SW-ACC1 : Fa1/8`** (Host-Only) | **`VLAN 99` — DHCP (`172.16.0.230/28`)** | **Administrator VM (XFCE GUI)** — **Full Access to Everything**: Frontend + Admin ERP CRUD (`erp.sousse.byzacia.tn`) + Web SQL Console (`erp.sousse.byzacia.tn/sql.php`) + SSH (`22`) to all servers/router/switches + direct MySQL (`3306`). |
 | **`srv-web`** | **`SW-ACC2 : Fa1/5`** (Host-Only) | **`VLAN 30` — Static `172.16.0.194/27`** | **Web VM** (`Apache2 + mod_php`, Frontend `portail.sousse.byzacia.tn` + `.htaccess` Admin-restricted Backend `erp.sousse.byzacia.tn` + `:9100/:9117` exporters) |
-| **`srv-sgbd`** | **`SW-ACC2 : Fa1/6`** (Host-Only) | **`VLAN 30` — Static `172.16.0.195/27`** | **SGBD VM** (`MySQL 8.4 LTS`, `InnoDB` ACID + `MyISAM`/`MEMORY` tables, `'user'@'host'` grants, `:9100/:9104` exporters) |
+| **`srv-sgbd`** | **`SW-ACC2 : Fa1/6`** (`VMnet4`) | **`VLAN 30` — Static `172.16.0.195/27`** | **SGBD VM** (`MySQL 8.4 LTS`, `InnoDB` ACID + `MyISAM`/`MEMORY` tables, `'user'@'host'` grants, `:9100/:9104` exporters) |
+| **`srv-mail`** | **`SW-ACC2 : Fa1/10`** (`VMnet1`) | **`VLAN 30` — Static `172.16.0.197/27`** | **Bonus Mail VM** (`Postfix + Dovecot`, `IMAPS :993`, `POP3S :995`, `Submission :587 STARTTLS`, `phase2` local & `phase3` OpenLDAP modes) |
 
 ---
 
@@ -34,3 +35,4 @@
 | **Apache `/direction/` `.htaccess` Basic Auth** | `directeur` | `ByzaciaDir2026` | `http://portail.sousse.byzacia.tn/direction/` |
 | **MySQL CRUD App (`srv-sgbd`)** | `app_byzacia` | `ByzaciaApp_2026!` | Allowed **only** from `172.16.0.194` (`srv-web`) |
 | **MySQL Admin / Multi-Origin (`srv-sgbd`)** | `gestion` | `ByzaciaGest_2026!` | `VLAN 99` (`admin-sousse`) = `ALL` · `203.0.113.36` = `DML+DDL` · `172.16.0.194` = `SELECT` |
+| **Mailboxes Phase 2 (`srv-mail`)** | `commercial@byzacia.tn` / `admin@byzacia.tn` / `direction@byzacia.tn` | `ByzaciaMail2026!` | `mail.sousse.byzacia.tn` (`IMAPS :993` SSL/TLS, `SMTP :587` STARTTLS) |
